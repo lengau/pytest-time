@@ -14,9 +14,9 @@ sdks:
         endpoint: localhost:8000
 
 actions:
-  test: make test "$@"
-  test-oldest: make test-oldest "$@"
+  test: uv run pytest "$@"
+  test-oldest: uv run --isolated --frozen --resolution=lowest --python-preference=only-system pytest "$@"
   lint: make lint
   lint-actions: make lint-actions
-  docs: make docs
-  docs-auto: make docs-auto
+  docs: uv run --group docs sphinx-build -b html docs docs/_build/html
+  docs-auto: uv run --group docs sphinx-autobuild --ignore '*.kate-swp' docs docs/_build/autobuild
