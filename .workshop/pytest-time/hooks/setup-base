@@ -1,0 +1,11 @@
+#!/bin/bash
+set -euo pipefail
+
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+apt-get install -y \
+  make \
+  libxml2-dev \
+  libxslt1-dev \
+  clang \
+  shellcheck # UNVERIFIED: apt package adapted from snap install shellcheck in Makefile

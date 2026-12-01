@@ -249,3 +249,6 @@ cython_debug/
 #.idea/
 
 /src/*/_version.py
+
+# Workshop
+.workshop.lock

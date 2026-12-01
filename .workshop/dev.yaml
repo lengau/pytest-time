@@ -1,0 +1,22 @@
+name: dev
+base: ubuntu@26.04
+
+sdks:
+  - name: uv
+    channel: latest/stable
+  - name: actionlint
+    channel: latest/stable
+  - name: project-pytest-time
+  - name: system
+    plugs:
+      docs:
+        interface: tunnel
+        endpoint: localhost:8000
+
+actions:
+  test: make test "$@"
+  test-oldest: make test-oldest "$@"
+  lint: make lint
+  lint-actions: make lint-actions
+  docs: make docs
+  docs-auto: make docs-auto

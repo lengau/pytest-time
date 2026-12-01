@@ -1,0 +1,7 @@
+#!/bin/bash
+set -euo pipefail
+
+uv tool install ruff # UNVERIFIED: uv tool adapted from snap install ruff in Makefile
+uv tool install ty # UNVERIFIED: uv tool adapted from snap install astral-ty in Makefile
+uv tool install yamllint # UNVERIFIED: uv tool for yamllint needed by make lint
+uv sync --group docs
