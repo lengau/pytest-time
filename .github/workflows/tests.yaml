@@ -40,31 +40,7 @@ jobs:
   tests:
     strategy:
       matrix:
-        platform: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
-        python:
-          - 3.8
-          - 3.9
-          - "3.10"
-          - 3.11
-          - 3.12
-          - 3.13
-          - 3.14
-          - 3.14+freethreaded
-          - 3.15
-          - 3.15+freethreaded
-          - pypy3.8
-          - pypy3.9
-          - pypy3.10
-          - pypy3.11
-          - graalpy3.11
-          - graalpy3.12
-        exclude:
-          - platform: windows-latest # pypy 3.8 appears broken on Windows
-            python: pypy3.8
-          - platform: windows-latest
-            python: graalpy3.11
-          - platform: windows-latest
-            python: graalpy3.12
+        platform: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest, windows-11-arm]
       fail-fast: false
     runs-on: ${{ matrix.platform }}
     steps:
@@ -83,16 +59,44 @@ jobs:
           make install-test-deps
       - name: Test across all Python versions
         shell: bash
-        run: |
-          # shellcheck disable=SC2086
-          make test UV_PYTHON=${{ matrix.python }}
         env:
           PYTEST_ADDOPTS: "--no-header -vv -rN"
-      - name: Test with the lowest supported libraries
-        shell: bash
         run: |
-          # shellcheck disable=SC2086
-          make test UV_PYTHON=${{ matrix.python }} UV_RESOLUTION=lowest
+          pythons=(
+            "3.8"
+            "3.9"
+            "3.10"
+            "3.11"
+            "3.12"
+            "3.13"
+            "3.14"
+            "3.14+freethreaded"
+            "3.15"
+            "3.15+freethreaded"
+            "pypy3.8"
+            "pypy3.9"
+            "pypy3.10"
+            "pypy3.11"
+            "graalpy3.11"
+            "graalpy3.12"
+          )
+          failed=0
+          for py in "${pythons[@]}"; do
+            if [[ "${RUNNER_OS:-}" == "Windows" ]] && [[ "$py" == "pypy3.8" || "$py" == "graalpy3.11" || "$py" == "graalpy3.12" ]]; then
+              continue
+            fi
+            echo "::group::Test Python $py"
+            if ! make test UV_PYTHON="$py"; then
+              failed=1
+            fi
+            echo "::endgroup::"
+            echo "::group::Test Python $py (lowest resolution)"
+            if ! make test UV_PYTHON="$py" UV_RESOLUTION=lowest; then
+              failed=1
+            fi
+            echo "::endgroup::"
+          done
+          exit "$failed"
       - name: Upload code coverage
         uses: codecov/codecov-action@v7
         with:
