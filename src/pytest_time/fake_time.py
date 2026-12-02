@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 
 def _ns_to_sec(ns: int) -> float:
     """Convert nanoseconds to seconds."""
-    return float(ns) * 0.000_000_001
+    return ns / 1_000_000_000
 
 
 class FakeTime(metaclass=abc.ABCMeta):
