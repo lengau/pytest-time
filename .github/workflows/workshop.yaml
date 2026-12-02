@@ -1,0 +1,33 @@
+name: Workshop
+on:
+  push:
+    branches:
+      - "main"
+      - "feature/*"
+      - "hotfix/*"
+      - "release/*"
+  pull_request:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  workshop:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Launch workshop
+        uses: canonical/launch-workshop@v1
+        with:
+          workshop: dev
+          cache: uv:cache
+      - name: Lint
+        run: workshop run dev lint
+      - name: Lint GitHub Actions
+        run: workshop run dev lint-actions
+      - name: Run tests
+        run: workshop run dev test
+      - name: Run tests with lowest dependencies
+        run: workshop run dev test-oldest

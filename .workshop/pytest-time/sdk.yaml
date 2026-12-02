@@ -1,0 +1,6 @@
+name: pytest-time
+
+slots:
+  docs:
+    interface: tunnel
+    endpoint: localhost:8000
