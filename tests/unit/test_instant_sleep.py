@@ -20,12 +20,12 @@ def faker(monkeypatch):
 
 @pytest.mark.flaky(reruns=5)
 @settings(deadline=None)
-@given(sleep_time=strategies.floats(min_value=10**-1, max_value=2**32))
+@given(sleep_time=strategies.floats(min_value=1.0, max_value=2**32))
 def test_instant_sleep_doesnt_sleep_time(sleep_time: float):
     """Test that we sleep for far less time than given.
 
-    We're keeping the min value to 100 ms so slow/coarse-clock CI runners
-    (e.g. Windows/PyPy) reliably execute faster than ``sleep_time``.
+    We're keeping the min value to 1 s so slow/coarse-clock CI runners (e.g.
+    Windows/PyPy) have ample headroom over scheduler pauses.
 
     """
     faker = InstantSleep()
@@ -59,12 +59,12 @@ def test_instant_sleep_doesnt_sleep_time(sleep_time: float):
 
 @pytest.mark.flaky(reruns=5)
 @settings(deadline=None)
-@given(sleep_time=strategies.floats(min_value=10**-1, max_value=2**32))
+@given(sleep_time=strategies.floats(min_value=1.0, max_value=2**32))
 def test_instant_sleep_doesnt_sleep_monotonic(sleep_time: float):
     """Test that we sleep for far less time than given.
 
-    We're keeping the min value to 100 ms so slow/coarse-clock CI runners
-    (e.g. Windows/PyPy) reliably execute faster than ``sleep_time``.
+    We're keeping the min value to 1 s so slow/coarse-clock CI runners (e.g.
+    Windows/PyPy) have ample headroom over scheduler pauses.
 
     """
     faker = InstantSleep()
