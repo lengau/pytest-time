@@ -1,5 +1,6 @@
 """Tests for the instant sleep time faker."""
 
+import threading
 import time
 
 import pytest
@@ -90,3 +91,26 @@ def test_instant_sleep_doesnt_sleep_monotonic(sleep_time: float):
         )
     with check:
         assert real_delta < sleep_time, "Took too much real time."
+
+
+def test_instant_sleep_thread_safe():
+    """Test that concurrent sleep calls do not lose offset updates."""
+    faker = InstantSleep()
+    num_threads = 8
+    iterations = 1000
+    sleep_secs = 0.001
+
+    def worker() -> None:
+        for _ in range(iterations):
+            faker.sleep(sleep_secs)
+
+    with pytest.MonkeyPatch.context() as mp:
+        faker.install(mp)
+        threads = [threading.Thread(target=worker) for _ in range(num_threads)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+
+    expected_offset_ns = num_threads * iterations * round(sleep_secs * 1_000_000_000)
+    assert faker.offset_ns == expected_offset_ns
