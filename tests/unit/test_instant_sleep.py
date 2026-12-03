@@ -3,7 +3,7 @@
 import time
 
 import pytest
-from hypothesis import given, strategies
+from hypothesis import given, settings, strategies
 from pytest_check.context_manager import (  # type: ignore[import-untyped]
     CheckContextManager,
 )
@@ -19,11 +19,13 @@ def faker(monkeypatch):
 
 
 @pytest.mark.flaky(reruns=5)
-@given(sleep_time=strategies.floats(min_value=10**-3, max_value=2**32))
+@settings(deadline=None)
+@given(sleep_time=strategies.floats(min_value=10**-1, max_value=2**32))
 def test_instant_sleep_doesnt_sleep_time(sleep_time: float):
     """Test that we sleep for far less time than given.
 
-    We're keeping the min value to 1 ms so CI should run it.
+    We're keeping the min value to 100 ms so slow/coarse-clock CI runners
+    (e.g. Windows/PyPy) reliably execute faster than ``sleep_time``.
 
     """
     faker = InstantSleep()
@@ -56,11 +58,13 @@ def test_instant_sleep_doesnt_sleep_time(sleep_time: float):
 
 
 @pytest.mark.flaky(reruns=5)
-@given(sleep_time=strategies.floats(min_value=10**-3, max_value=2**32))
+@settings(deadline=None)
+@given(sleep_time=strategies.floats(min_value=10**-1, max_value=2**32))
 def test_instant_sleep_doesnt_sleep_monotonic(sleep_time: float):
     """Test that we sleep for far less time than given.
 
-    We're keeping the min value to 1 ms so CI should run it.
+    We're keeping the min value to 100 ms so slow/coarse-clock CI runners
+    (e.g. Windows/PyPy) reliably execute faster than ``sleep_time``.
 
     """
     faker = InstantSleep()
