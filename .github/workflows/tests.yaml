@@ -41,6 +41,7 @@ jobs:
     strategy:
       matrix:
         platform: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest, windows-11-arm]
+        resolution: [highest, lowest, lowest-direct]
       fail-fast: false
     runs-on: ${{ matrix.platform }}
     steps:
@@ -61,6 +62,7 @@ jobs:
         shell: bash
         env:
           PYTEST_ADDOPTS: "--no-header -vv -rN"
+          UV_RESOLUTION: "${{ matrix.resolution }}"
         run: |
           pythons=(
             "3.8"
@@ -85,13 +87,8 @@ jobs:
             if [[ "${RUNNER_OS:-}" == "Windows" ]] && [[ "$py" == "pypy3.8" || "$py" == "graalpy3.11" || "$py" == "graalpy3.12" ]]; then
               continue
             fi
-            echo "::group::Test Python $py"
+            echo "::group::Test Python $py (${{ matrix.resolution }} resolution)"
             if ! make test UV_PYTHON="$py"; then
-              failed=1
-            fi
-            echo "::endgroup::"
-            echo "::group::Test Python $py (lowest resolution)"
-            if ! make test UV_PYTHON="$py" UV_RESOLUTION=lowest; then
               failed=1
             fi
             echo "::endgroup::"
@@ -106,5 +103,5 @@ jobs:
         if: success() || failure()
         uses: actions/upload-artifact@v7
         with:
-          name: test-results-${{ matrix.platform }}
+          name: test-results-${{ matrix.platform }}-${{ matrix.resolution }}
           path: results/
