@@ -88,6 +88,9 @@ jobs:
               continue
             fi
             echo "::group::Test Python $py (${{ matrix.resolution }} resolution)"
+            if [[ "${{ matrix.resolution }}" != "highest" ]]; then
+              uv sync --resolution "${{ matrix.resolution }}" --python "$py"
+            fi
             if ! make test UV_PYTHON="$py"; then
               failed=1
             fi
