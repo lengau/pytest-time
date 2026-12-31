@@ -21,6 +21,8 @@ class MockWrapper:
         self.time_ns = mock.Mock(wraps=faker.time_ns)
         self.monotonic = mock.Mock(wraps=faker.monotonic)
         self.monotonic_ns = mock.Mock(wraps=faker.monotonic_ns)
+        self.perf_counter = mock.Mock(wraps=faker.perf_counter)
+        self.perf_counter_ns = mock.Mock(wraps=faker.perf_counter_ns)
 
     def install(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """Install this fake timer into time using monkeypatch."""
@@ -29,3 +31,5 @@ class MockWrapper:
         monkeypatch.setattr("time.time", self.time)
         monkeypatch.setattr("time.monotonic_ns", self.monotonic_ns)
         monkeypatch.setattr("time.monotonic", self.monotonic)
+        monkeypatch.setattr("time.perf_counter_ns", self.perf_counter_ns)
+        monkeypatch.setattr("time.perf_counter", self.perf_counter)

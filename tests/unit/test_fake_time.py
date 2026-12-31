@@ -56,6 +56,8 @@ def test_fake_time_install(monkeypatch):
     check_monkeypatch("time", fft)
     check_monkeypatch("monotonic_ns", fft)
     check_monkeypatch("monotonic", fft)
+    check_monkeypatch("perf_counter_ns", fft)
+    check_monkeypatch("perf_counter", fft)
 
 
 @pytest.mark.parametrize(("ns", "sec"), NS_TO_SEC)
@@ -70,3 +72,5 @@ def test_fake_time_monotonic(ns, sec):
     fft = FakeFakeTime(ns)
 
     assert fft.monotonic() == sec
+    assert fft.perf_counter_ns() == ns
+    assert fft.perf_counter() == sec

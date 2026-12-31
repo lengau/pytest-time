@@ -51,6 +51,14 @@ class FakeTime(metaclass=abc.ABCMeta):
         """
         return _ns_to_sec(self.monotonic_ns())
 
+    def perf_counter_ns(self) -> int:
+        """Use the monotonic clock unless the faker has a separate counter."""
+        return self.monotonic_ns()
+
+    def perf_counter(self) -> float:
+        """Get the performance counter in seconds."""
+        return _ns_to_sec(self.perf_counter_ns())
+
     def install(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """Install this fake timer into time using monkeypatch."""
         self._time.sleep = time.sleep
@@ -63,3 +71,7 @@ class FakeTime(metaclass=abc.ABCMeta):
         monkeypatch.setattr("time.monotonic_ns", self.monotonic_ns)
         self._time.monotonic = time.monotonic
         monkeypatch.setattr("time.monotonic", self.monotonic)
+        self._time.perf_counter_ns = time.perf_counter_ns
+        monkeypatch.setattr("time.perf_counter_ns", self.perf_counter_ns)
+        self._time.perf_counter = time.perf_counter
+        monkeypatch.setattr("time.perf_counter", self.perf_counter)
