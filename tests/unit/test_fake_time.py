@@ -72,5 +72,5 @@ def test_fake_time_monotonic(ns, sec):
     fft = FakeFakeTime(ns)
 
     assert fft.monotonic() == sec
-    assert fft.perf_counter_ns() == ns
-    assert fft.perf_counter() == sec
+    pytest_check.equal(fft.perf_counter_ns(), ns)
+    pytest_check.equal(fft.perf_counter(), sec)
