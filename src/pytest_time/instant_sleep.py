@@ -35,6 +35,10 @@ class InstantSleep(fake_time.FakeTime):
         """Get time.monotonic_ns."""
         return cast("int", self._time.monotonic_ns() + self.offset_ns)
 
+    def perf_counter_ns(self) -> int:
+        """Get time.perf_counter_ns with the simulated sleep offset."""
+        return cast("int", self._time.perf_counter_ns() + self.offset_ns)
+
 
 @pytest.fixture
 def instant_sleep(monkeypatch: pytest.MonkeyPatch) -> InstantSleep:

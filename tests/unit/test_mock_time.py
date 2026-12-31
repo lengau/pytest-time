@@ -31,3 +31,5 @@ def test_install(monkeypatch, mock_wrapper):
     check_monkeypatch("time", mock_wrapper)
     check_monkeypatch("monotonic_ns", mock_wrapper)
     check_monkeypatch("monotonic", mock_wrapper)
+    check_monkeypatch("perf_counter_ns", mock_wrapper)
+    check_monkeypatch("perf_counter", mock_wrapper)

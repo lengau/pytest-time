@@ -5,8 +5,8 @@
 The ``instant_sleep`` fixture is the most basic wrapper and is designed to be used at
 any scope. It monkeypatches the built-in ``time`` module to be chronologically
 consistent while not actually sleeping when running ``time.sleep``. This includes
-modifying the behaviour of ``time.time()``, ``time.monotonic()`` and their nanosecond
-counterparts to include the additional delay expected after sleeping.
+modifying the behaviour of ``time.time()``, ``time.monotonic()``, ``time.perf_counter()``
+and their nanosecond counterparts to include the additional delay expected after sleeping.
 
 A basic use of ``instant_sleep`` is shown below:
 
