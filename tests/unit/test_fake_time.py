@@ -1,11 +1,12 @@
 """Tests for the fake_time module."""
 
+import math
 import time
 
 import pytest
 import pytest_check
 
-from pytest_time import fake_time, real_time
+from pytest_time import InstantSleep, fake_time, real_time
 
 NS_TO_SEC = [
     (0, 0),
@@ -44,6 +45,30 @@ class FakeFakeTime(fake_time.FakeTime):
 
     def monotonic_ns(self) -> int:
         return self.now
+
+
+@pytest.mark.parametrize("clock_type", [FakeFakeTime, InstantSleep])
+@pytest.mark.parametrize(
+    ("secs", "error"),
+    [
+        (-1, ValueError),
+        (-1e-10, ValueError),
+        (math.nan, ValueError),
+        (math.inf, OverflowError),
+        (-math.inf, OverflowError),
+    ],
+)
+def test_invalid_sleep_preserves_time(monkeypatch, clock_type, secs, error):
+    # Freeze the underlying clock so only the simulated delay affects time_ns.
+    monkeypatch.setattr(time, "time_ns", lambda: 0)
+    clock_type().install(monkeypatch)
+    time.sleep(0.25)
+    before = time.time_ns()
+
+    with pytest.raises(error):
+        time.sleep(secs)
+
+    pytest_check.equal(time.time_ns(), before)
 
 
 def test_fake_time_install(monkeypatch):
