@@ -68,7 +68,7 @@ def test_invalid_sleep_preserves_time(monkeypatch, clock_type, secs, error):
     with pytest.raises(error):
         time.sleep(secs)
 
-    assert time.time_ns() == before
+    pytest_check.equal(time.time_ns(), before)
 
 
 def test_fake_time_install(monkeypatch):
