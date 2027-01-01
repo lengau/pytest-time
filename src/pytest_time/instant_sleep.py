@@ -23,8 +23,7 @@ class InstantSleep(fake_time.FakeTime):
 
     def sleep(self, secs: float) -> None:
         """Fake sleeping by adjusting a time offset."""
-        if secs < 0:
-            return
+        super().sleep(secs)
         self.offset_ns += round(secs * 1_000_000_000)
 
     def time_ns(self) -> int:

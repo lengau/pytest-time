@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import abc
+import math
 import time
 import types
 from typing import TYPE_CHECKING
@@ -22,10 +23,17 @@ class FakeTime(metaclass=abc.ABCMeta):
     def __init__(self) -> None:
         self._time = types.SimpleNamespace()
 
-    def sleep(self, secs: float) -> None:  # noqa: ARG002
-        # Ignore the unused `secs` argument.
+    def sleep(self, secs: float) -> None:
         """Sleep like time.sleep, but without really sleeping."""
-        return
+        if math.isnan(secs):
+            msg = "Invalid value NaN (not a number)"
+            raise ValueError(msg)
+        if math.isinf(secs):
+            msg = "sleep length must be finite"
+            raise OverflowError(msg)
+        if secs < 0:
+            msg = "sleep length must be non-negative"
+            raise ValueError(msg)
 
     @abc.abstractmethod
     def time_ns(self) -> int:
